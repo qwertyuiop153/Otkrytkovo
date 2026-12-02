@@ -1,113 +1,166 @@
-/* Токены дизайн-системы «Открытково» (на базе Figma 05 UI Kit + палитры) */
+/* Токены дизайн-системы «Открытково» (на базе Figma 05 UI Kit & 06 Final Design) */
 
 :root {
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-brand: var(--font-sans);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Типографическая шкала (05 UI Kit) */
-  --text-h1: clamp(1.5rem, 1.2rem + 1vw, 2rem);      /* 24px -> 32px */
-  --text-h2: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem); /* 20px -> 28px */
-  --text-h3: clamp(1.125rem, 1rem + 0.5vw, 1.5rem); /* 18px -> 24px */
-  --text-body: clamp(1rem, 0.92rem + 0.3vw, 1.125rem); /* 16px -> 18px */
-  --text-caption: clamp(0.875rem, 0.84rem + 0.15vw, 1rem); /* 14px -> 16px */
+  /* Типографическая шкала из Figma 05 UI Kit */
+  --text-h1: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  --text-h2: clamp(1.15rem, 1.02rem + 0.65vw, 1.5rem);
+  --text-h3: clamp(1rem, 0.95rem + 0.35vw, 1.25rem);
+  --text-body: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+  --text-caption: clamp(0.8125rem, 0.78rem + 0.12vw, 0.875rem);
 
-  /* Ритм и скругления (Atlassian 8px scale + Открытково 16/24px) */
-  --space-1: 0.25rem;  /* 4px */
-  --space-2: 0.5rem;   /* 8px */
-  --space-3: 1rem;     /* 16px */
-  --space-4: 1.5rem;   /* 24px */
-  --space-5: 2rem;     /* 32px */
-  --space-6: 3rem;     /* 48px */
-  --space-7: 4rem;     /* 64px */
+  /* Геометрия Открытково */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.25rem;
+  --space-5: 1.75rem;
+  --space-6: 2.5rem;
 
-  --radius-sm: 8px;
+  --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 24px;
   --radius-pill: 999px;
 
+  --sidebar-width: 240px;
+  --sidebar-collapsed-width: 80px;
+
   /* Семантические статусы валидации */
-  --status-error: #C62828;
-  --status-error-bg: #FFF1F1;
+  --status-error: #B42318;
+  --status-error-bg: #FFF1F2;
   --status-error-border: #D92D20;
   --status-valid: #136F35;
   --status-valid-border: #15803D;
-
-  /* Полоса прокрутки (Atlassian Rail) */
-  --rail-bg: #1A1A1E;
-  --rail-dot: #585B62;
-  --rail-thumb-start: #FECBA7;
-  --rail-thumb-end: #FEA7A7;
 }
 
-/* Палитра 1: Светлая тема из Figma 05 UI Kit */
+/* Палитра 1: «Утренняя открытка» — Светлая тема из Figma (светлый скролл-бар справа) */
 :root,
 :root[data-palette='morning-postcard'] {
   color-scheme: light;
-  --bg-solid: #FFF6EE;
+  --bg-solid: #FFF5EF;
   --bg-page: linear-gradient(135deg, #FFFEE9 0%, #FFE0F0 100%);
+  --bg-pattern: radial-gradient(circle at 12% 16%, rgba(254, 203, 167, 0.35), transparent 36%),
+    radial-gradient(circle at 86% 84%, rgba(254, 167, 167, 0.32), transparent 40%);
+  --sidebar-bg: #FFFFFF;
+  --sidebar-notch: #FFF8EC;
   --surface: #FFFFFF;
   --surface-muted: #FFF7FA;
-  --surface-soft: #FFEAF2;
-  --text-primary: #000000;
-  --text-secondary: #484852;
+  --surface-soft: #FFEAF0;
+  --input-bg: #FFFFFF;
+  --text-primary: #121214;
+  --text-secondary: #53535E;
+  --text-placeholder: #72727E;
   --accent: #FEA7A7;
   --accent-hover: #FC8F8F;
   --accent-secondary: #FECBA7;
+  --accent-secondary-hover: #FBB88B;
+  --toggle-knob: #FF7979;
   --on-accent: #121214;
-  --border-subtle: rgba(18, 18, 20, 0.14);
-  --border-control: #786A6E;
-  --border-brand: #E57F85;
+  --border-subtle: rgba(18, 18, 20, 0.1);
+  --border-control: #8F8F99;
+  --border-dashed: #B8B8C2;
+  --border-brand: #FEA7A7;
   --focus-ring: #121214;
-  --header-bg: rgba(255, 255, 255, 0.88);
-  --shadow-card: 0 12px 32px rgba(18, 18, 20, 0.06);
+  --shadow-card: 0 10px 28px rgba(18, 18, 20, 0.05);
+
+  /* Светлый скролл-бар справа */
+  --rail-bg: rgba(255, 255, 255, 0.96);
+  --rail-border: rgba(254, 167, 167, 0.45);
+  --rail-dot: #D4C8CD;
+  --rail-dot-hover: #B49DA6;
+  --rail-shadow: 0 10px 24px rgba(18, 18, 20, 0.08);
+  --rail-tooltip-bg: #FFFFFF;
+  --rail-tooltip-text: #121214;
 }
 
-/* Палитра 2: Тёмная тема из Figma 05 UI Kit */
+/* Палитра 2: «Вечерняя лампа» — Тёмная тема из Figma (тёмный скролл-бар справа) */
 :root[data-palette='evening-lamp'] {
   color-scheme: dark;
   --bg-solid: #121214;
-  --bg-page: linear-gradient(135deg, #121214 0%, #1A1A1E 100%);
-  --surface: #1A1A1E;
-  --surface-muted: #24242A;
-  --surface-soft: #35353A;
-  --text-primary: #DFDFDF;
-  --text-secondary: #C4C4C4;
+  --bg-page: linear-gradient(145deg, #121214 0%, #19191D 100%);
+  --bg-pattern: radial-gradient(circle at 15% 15%, rgba(238, 157, 157, 0.09), transparent 38%),
+    radial-gradient(circle at 85% 80%, rgba(254, 203, 167, 0.07), transparent 40%);
+  --sidebar-bg: #1A1A1E;
+  --sidebar-notch: #121214;
+  --surface: #242429;
+  --surface-muted: #1D1D22;
+  --surface-soft: #35353C;
+  --input-bg: #2B2B31;
+  --text-primary: #F2F2F5;
+  --text-secondary: #BEBEC9;
+  --text-placeholder: #9A9AA6;
   --accent: #EE9D9D;
   --accent-hover: #FEA7A7;
   --accent-secondary: #FECBA7;
+  --accent-secondary-hover: #FBB88B;
+  --toggle-knob: #EE9D9D;
   --on-accent: #121214;
-  --border-subtle: rgba(223, 223, 223, 0.16);
-  --border-control: #8F8F9A;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-control: #7A7A85;
+  --border-dashed: #64646F;
   --border-brand: #EE9D9D;
   --focus-ring: #FEE9EE;
-  --header-bg: rgba(18, 18, 20, 0.9);
-  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.45);
-  --status-error: #FF9494;
-  --status-error-bg: rgba(255, 102, 102, 0.14);
+  --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.42);
+  --status-error: #FF9A9A;
+  --status-error-bg: rgba(255, 102, 102, 0.16);
   --status-error-border: #FF7A7A;
   --status-valid: #8AFF84;
   --status-valid-border: #8AFF84;
+
+  /* Тёмный скролл-бар справа */
+  --rail-bg: #1D1D20;
+  --rail-border: rgba(255, 255, 255, 0.1);
+  --rail-dot: #55565C;
+  --rail-dot-hover: #8B8E98;
+  --rail-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+  --rail-tooltip-bg: #1D1D20;
+  --rail-tooltip-text: #F4F5F7;
 }
 
-/* Палитра 3: Тёплый персик на базе акцента #FECBA7 из UI Kit */
+/* Палитра 3: «Тёплый персик» — Светлая персиковая тема (светлый скролл-бар справа) */
 :root[data-palette='postal-peach'] {
   color-scheme: light;
   --bg-solid: #FFF5EA;
   --bg-page: linear-gradient(135deg, #FFF7EE 0%, #FFE4CE 100%);
+  --bg-pattern: radial-gradient(circle at 12% 16%, rgba(254, 167, 167, 0.25), transparent 36%),
+    radial-gradient(circle at 86% 84%, rgba(254, 203, 167, 0.35), transparent 40%);
+  --sidebar-bg: #FFFFFF;
+  --sidebar-notch: #FFF3E6;
   --surface: #FFFFFF;
-  --surface-muted: #FFF5EC;
-  --surface-soft: #FFEAD8;
+  --surface-muted: #FFF7F0;
+  --surface-soft: #FFEBD9;
+  --input-bg: #FFFFFF;
   --text-primary: #121214;
-  --text-secondary: #524239;
+  --text-secondary: #54443B;
+  --text-placeholder: #736055;
   --accent: #FECBA7;
   --accent-hover: #FBB98B;
   --accent-secondary: #FEA7A7;
+  --accent-secondary-hover: #FC8F8F;
+  --toggle-knob: #E08253;
   --on-accent: #121214;
-  --border-subtle: rgba(18, 18, 20, 0.14);
-  --border-control: #7A6356;
-  --border-brand: #D88A5E;
+  --border-subtle: rgba(82, 66, 57, 0.14);
+  --border-control: #856E60;
+  --border-dashed: #B79C8C;
+  --border-brand: #E5A078;
   --focus-ring: #121214;
-  --header-bg: rgba(255, 251, 246, 0.9);
-  --shadow-card: 0 12px 32px rgba(82, 66, 57, 0.08);
+  --shadow-card: 0 12px 30px rgba(82, 66, 57, 0.08);
+
+  /* Светлый скролл-бар справа */
+  --rail-bg: rgba(255, 255, 255, 0.96);
+  --rail-border: rgba(216, 138, 94, 0.35);
+  --rail-dot: #D6C3B8;
+  --rail-dot-hover: #AD9384;
+  --rail-shadow: 0 10px 24px rgba(82, 66, 57, 0.1);
+  --rail-tooltip-bg: #FFFFFF;
+  --rail-tooltip-text: #121214;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --focus-ring: Highlight;
+  }
 }

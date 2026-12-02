@@ -13,18 +13,27 @@ export function initTypographySection() {
 
     root.innerHTML = '';
 
-    const kicker = document.createElement('span');
-    kicker.className = 'section-kicker';
-    kicker.textContent = 'Раздел участника 2 · Заглушка';
+    const header = document.createElement('div');
+    header.className = 'section-header-row';
 
+    const titleWrap = document.createElement('div');
     const title = document.createElement('h2');
     title.id = 'typography-heading';
-    title.textContent = 'Типографика и проба шрифта';
+    title.className = 'section-heading-upper';
+    title.textContent = 'ТИПОГРАФИКА И ПРОБА ШРИФТА';
 
     const desc = document.createElement('p');
-    desc.className = 'section-lead';
+    desc.className = 'section-subcopy';
     desc.textContent =
-      'Этот блок подключён к общему состоянию state.js и зарезервирован для второго участника команды (выбор из двух кириллических шрифтов, размер или насыщенность и живая проба текста).';
+      'Зона второго участника команды: подключение к state.js (выбор 2-го кириллического шрифта, размера/насыщенности и живая проба текста).';
+
+    titleWrap.append(title, desc);
+
+    const kicker = document.createElement('span');
+    kicker.className = 'section-kicker';
+    kicker.textContent = 'Участник 2 · Заглушка';
+
+    header.append(titleWrap, kicker);
 
     const meta = document.createElement('dl');
     meta.className = 'stub-card__meta';
@@ -48,16 +57,18 @@ export function initTypographySection() {
 
     const preview = document.createElement('div');
     preview.className = 'typography-slot__preview';
+    preview.style.fontSize = `${state.fontSize}px`;
+    preview.style.fontWeight = String(state.fontWeight);
     preview.textContent = `${state.name || 'Открытково'} — ${state.previewText}`;
 
     const footer = document.createElement('div');
     footer.className = 'stub-card__footer';
     footer.innerHTML = `
       <span>Файл для реализации: <code>js/sections/typography.js</code></span>
-      <a href="#brief" class="btn btn--secondary btn--sm">Вернуться к брифу</a>
+      <a href="#hero" class="btn btn--secondary btn--sm">Вернуться к первому экрану</a>
     `;
 
-    root.append(kicker, title, desc, meta, preview, footer);
+    root.append(header, meta, preview, footer);
   }
 
   render(getState());

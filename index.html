@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Открытково — Интерактивный брендбук</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='6' width='26' height='20' rx='5' fill='%23FFFEE9' stroke='%23121214' stroke-width='2.2'/%3E%3Cpath d='M5 9l11 8 11-8' fill='none' stroke='%23121214' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='11' r='2.5' fill='%23FEA7A7'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -21,130 +22,197 @@
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Перейти к основному содержанию</a>
 
-  <header class="site-header">
-    <div class="site-header__inner container">
-      <a href="#hero" class="brand-logo" aria-label="Открытково — на первый экран брендбука">
-        <span class="brand-logo__mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
-            <rect x="3" y="6" width="26" height="20" rx="5" stroke="currentColor" stroke-width="2.2" />
-            <path d="M5 9l11 8 11-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="24" cy="11" r="2.2" fill="var(--accent)" />
-          </svg>
-        </span>
-        <span class="brand-logo__text">
-          <strong data-bind="brand-name">Открытково</strong>
-          <small>Брендбук</small>
-        </span>
-      </a>
+  <div id="app-shell" class="app-shell">
+    <!-- Левая боковая панель в фирменном стиле Открытково -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Навигация по брендбуку «Открытково»">
+      <button
+        id="sidebar-collapse-btn"
+        type="button"
+        class="sidebar__collapse-btn"
+        aria-expanded="true"
+        aria-controls="app-sidebar"
+        aria-label="Свернуть боковую панель"
+      >
+        <span data-icon="chevron-left"></span>
+      </button>
 
-      <nav class="site-nav" aria-label="Разделы брендбука">
-        <ul class="site-nav__list">
-          <li><a href="#brief" class="site-nav__link">Бриф</a></li>
-          <li><a href="#color" class="site-nav__link">Цвет</a></li>
-          <li><a href="#typography" class="site-nav__link">Типографика</a></li>
-          <li><a href="#summary" class="site-nav__link">Применение и итог</a></li>
-        </ul>
-      </nav>
+      <div class="sidebar__top">
+        <div class="sidebar__brand-row">
+          <a href="#hero" class="sidebar__brand" data-rail-target="hero">
+            <span class="sidebar__emblem" aria-hidden="true">
+              <img src="./assets/brand/stickers/chick-1.png" alt="" width="32" height="32">
+            </span>
+            <span class="sidebar__brand-text">
+              <strong data-bind="brand-name">Открытково</strong>
+              <small>Брендбук</small>
+            </span>
+          </a>
+          <button
+            id="mobile-drawer-close-btn"
+            type="button"
+            class="sidebar__mobile-close"
+            aria-label="Закрыть меню навигации"
+          >
+            ✕
+          </button>
+        </div>
 
-      <div class="site-header__actions">
-        <span id="header-palette-chip" class="status-chip" aria-live="polite">Утренняя открытка</span>
-        <button id="header-reset-btn" type="button" class="btn btn--ghost btn--sm">
-          Сбросить
+        <nav aria-label="Разделы брендбука">
+          <ul class="sidebar__nav-list">
+            <li>
+              <a href="#hero" class="sidebar__link is-active" data-rail-target="hero" title="1. О бренде и бриф">
+                <span data-icon="home"></span>
+                <span class="sidebar__label">О бренде и бриф</span>
+              </a>
+            </li>
+            <li>
+              <a href="#color" class="sidebar__link" data-rail-target="color" title="2. Палитры цвета">
+                <span data-icon="heart"></span>
+                <span class="sidebar__label">Палитры цвета</span>
+              </a>
+            </li>
+            <li>
+              <a href="#color-examples" class="sidebar__link" data-rail-target="color-examples" title="3. Примеры цвета">
+                <span data-icon="send"></span>
+                <span class="sidebar__label">Примеры цвета</span>
+              </a>
+            </li>
+            <li>
+              <a href="#typography" class="sidebar__link" data-rail-target="typography" title="4. Типографика (Участник 2)">
+                <span data-icon="document"></span>
+                <span class="sidebar__label">Типографика</span>
+              </a>
+            </li>
+            <li>
+              <a href="#summary" class="sidebar__link" data-rail-target="summary" title="5. Применение и итог (Участник 2)">
+                <span data-icon="setting"></span>
+                <span class="sidebar__label">Итог и печать</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__theme-row">
+          <span class="sidebar__theme-label">Тёмная тема</span>
+          <button
+            id="theme-switch-btn"
+            type="button"
+            class="theme-switch"
+            role="switch"
+            aria-checked="false"
+            aria-label="Переключить тёмную тему"
+          >
+            <span class="theme-switch__thumb" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <button id="header-reset-btn" type="button" class="sidebar__utility-btn" title="Сбросить настройки к демо-данным">
+          <span data-icon="info-square"></span>
+          <span class="sidebar__label">Сбросить демо</span>
         </button>
       </div>
-    </div>
-  </header>
+    </aside>
 
-  <div id="storage-alert" class="storage-alert container" role="alert" hidden>
-    <div class="storage-alert__content">
-      <span class="storage-alert__icon" aria-hidden="true">!</span>
-      <p id="storage-alert-text" class="storage-alert__text"></p>
+    <div id="mobile-backdrop" class="mobile-backdrop" hidden></div>
+
+    <!-- Рабочая область -->
+    <div class="workspace-column">
+      <header class="mobile-nav-bar">
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="app-sidebar"
+          aria-label="Открыть меню навигации"
+        >
+          <span data-icon="home"></span>
+        </button>
+        <span class="mobile-nav-bar__title" data-bind="brand-name">Открытково</span>
+      </header>
+
+      <div id="storage-alert" class="storage-alert" role="alert" hidden>
+        <div class="storage-alert__content">
+          <span class="storage-alert__icon" aria-hidden="true">!</span>
+          <p id="storage-alert-text" class="storage-alert__text"></p>
+        </div>
+        <button id="storage-alert-dismiss" type="button" class="btn btn--ghost btn--sm">
+          Продолжить без сохранения
+        </button>
+      </div>
+
+      <main id="main-content" class="page-main">
+        <!-- Часть 1: Первый экран, бриф и интерактивное редактирование на месте -->
+        <section id="hero" class="section-block" tabindex="-1" aria-labelledby="hero-section-label">
+          <div id="hero-root" class="app-card">
+            <h1 id="hero-section-label">Открытково</h1>
+          </div>
+        </section>
+
+        <!-- Часть 2.1: Выбор готовой палитры -->
+        <section id="color" class="section-block" tabindex="-1" aria-labelledby="color-heading">
+          <div id="color-root" class="app-card">
+            <h2 id="color-heading">Палитры цвета</h2>
+          </div>
+        </section>
+
+        <!-- Часть 2.2: Примеры применения к фону, тексту и кнопке -->
+        <section id="color-examples" class="section-block" tabindex="-1" aria-labelledby="color-examples-heading">
+          <div id="color-examples-root" class="app-card">
+            <h2 id="color-examples-heading">Примеры цвета</h2>
+          </div>
+        </section>
+
+        <!-- Часть 3 (заглушка Участника 2): Типографика -->
+        <section id="typography" class="section-block" tabindex="-1" aria-labelledby="typography-heading">
+          <div id="typography-root" class="app-card stub-card">
+            <h2 id="typography-heading">Типографика</h2>
+          </div>
+        </section>
+
+        <!-- Часть 4 (заглушка Участника 2): Применение и итог -->
+        <section id="summary" class="section-block" tabindex="-1" aria-labelledby="summary-heading">
+          <div id="summary-root" class="app-card stub-card">
+            <h2 id="summary-heading">Применение и итог</h2>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>Интерактивный брендбук «Открытково» · Часть 1: Бриф, первый экран и цвет</span>
+        <span>Настройки сохраняются локально только в этом браузере (ключ <code>brandbook-draft</code>)</span>
+      </footer>
     </div>
-    <button id="storage-alert-dismiss" type="button" class="btn btn--ghost btn--sm">
-      Продолжить без сохранения
-    </button>
   </div>
 
-  <!-- Вертикальный скролл-индикатор (референс Atlassian Design) -->
-  <aside class="scroll-rail" aria-label="Навигация по секциям страницы">
-    <nav class="scroll-rail__nav" aria-label="Якорная шкала прокрутки">
+  <!-- 5-точечный вертикальный скролл-индикатор -->
+  <aside class="scroll-rail" aria-label="Секции страницы">
+    <nav class="scroll-rail__nav" aria-label="Якорная шкала из 5 секций">
       <span class="scroll-rail__thumb" aria-hidden="true"></span>
-      <a href="#hero" class="scroll-rail__link" data-rail-target="hero" aria-label="1. Первый экран">
+      <a href="#hero" class="scroll-rail__link" data-rail-target="hero" aria-label="1. О бренде и бриф">
         <span class="scroll-rail__dot" aria-hidden="true"></span>
-        <span class="scroll-rail__tooltip" aria-hidden="true">1. Первый экран</span>
+        <span class="scroll-rail__tooltip" aria-hidden="true">1. О бренде и бриф</span>
       </a>
-      <a href="#brief" class="scroll-rail__link" data-rail-target="brief" aria-label="2. Бриф бренда">
+      <a href="#color" class="scroll-rail__link" data-rail-target="color" aria-label="2. Палитры цвета">
         <span class="scroll-rail__dot" aria-hidden="true"></span>
-        <span class="scroll-rail__tooltip" aria-hidden="true">2. Бриф бренда</span>
+        <span class="scroll-rail__tooltip" aria-hidden="true">2. Палитры цвета</span>
       </a>
-      <a href="#live-result" class="scroll-rail__link" data-rail-target="live-result" aria-label="3. Общий результат">
+      <a href="#color-examples" class="scroll-rail__link" data-rail-target="color-examples" aria-label="3. Примеры цвета">
         <span class="scroll-rail__dot" aria-hidden="true"></span>
-        <span class="scroll-rail__tooltip" aria-hidden="true">3. Общий результат</span>
+        <span class="scroll-rail__tooltip" aria-hidden="true">3. Примеры цвета</span>
       </a>
-      <a href="#color" class="scroll-rail__link" data-rail-target="color" aria-label="4. Выбор палитры">
+      <a href="#typography" class="scroll-rail__link" data-rail-target="typography" aria-label="4. Типографика">
         <span class="scroll-rail__dot" aria-hidden="true"></span>
-        <span class="scroll-rail__tooltip" aria-hidden="true">4. Выбор палитры</span>
+        <span class="scroll-rail__tooltip" aria-hidden="true">4. Типографика</span>
       </a>
-      <a href="#color-examples" class="scroll-rail__link" data-rail-target="color-examples" aria-label="5. Примеры цвета">
+      <a href="#summary" class="scroll-rail__link" data-rail-target="summary" aria-label="5. Итог и печать">
         <span class="scroll-rail__dot" aria-hidden="true"></span>
-        <span class="scroll-rail__tooltip" aria-hidden="true">5. Примеры цвета</span>
-      </a>
-      <a href="#typography" class="scroll-rail__link" data-rail-target="typography" aria-label="6. Типографика">
-        <span class="scroll-rail__dot" aria-hidden="true"></span>
-        <span class="scroll-rail__tooltip" aria-hidden="true">6. Типографика</span>
-      </a>
-      <a href="#summary" class="scroll-rail__link" data-rail-target="summary" aria-label="7. Применение и итог">
-        <span class="scroll-rail__dot" aria-hidden="true"></span>
-        <span class="scroll-rail__tooltip" aria-hidden="true">7. Применение и итог</span>
+        <span class="scroll-rail__tooltip" aria-hidden="true">5. Итог и печать</span>
       </a>
     </nav>
   </aside>
-
-  <main id="main-content" class="page-main container">
-    <section id="hero" class="section-block" tabindex="-1" aria-labelledby="hero-heading">
-      <div id="hero-root" class="stub-card">
-        <h1 id="hero-heading">Открытково — интерактивный брендбук</h1>
-        <p>Каркас первого экрана. Ожидает подключения модуля участника 1.</p>
-      </div>
-    </section>
-
-    <section id="brief" class="section-block" tabindex="-1" aria-labelledby="brief-heading">
-      <div id="brief-root" class="stub-card">
-        <h2 id="brief-heading">Бриф и настройка бренда</h2>
-        <p>Каркас брифа. Ожидает подключения модуля участника 1.</p>
-      </div>
-    </section>
-
-    <section id="color" class="section-block" tabindex="-1" aria-labelledby="color-heading">
-      <div id="color-root" class="stub-card">
-        <h2 id="color-heading">Цвет и палитры</h2>
-        <p>Каркас раздела цвета. Ожидает подключения модуля участника 1.</p>
-      </div>
-    </section>
-
-    <!-- Зона участника 2: Типографика -->
-    <section id="typography" class="section-block" tabindex="-1" aria-labelledby="typography-heading">
-      <div id="typography-root" class="stub-card">
-        <h2 id="typography-heading">Типографика</h2>
-        <p>Заглушка раздела участника 2.</p>
-      </div>
-    </section>
-
-    <!-- Зона участника 2: Применение и итог -->
-    <section id="summary" class="section-block" tabindex="-1" aria-labelledby="summary-heading">
-      <div id="summary-root" class="stub-card">
-        <h2 id="summary-heading">Применение и итог</h2>
-        <p>Заглушка раздела участника 2.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer container">
-    <p>
-      Интерактивный брендбук проекта «Открытково» · Командная разработка (HTML, CSS, ES-модули) ·
-      Настройки сохраняются локально в браузере (ключ <code>brandbook-draft</code>).
-    </p>
-  </footer>
 
   <script type="module" src="./js/app.js"></script>
 </body>

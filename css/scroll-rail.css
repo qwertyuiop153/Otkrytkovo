@@ -1,18 +1,11 @@
-/* Вертикальный скролл-индикатор по референсу Atlassian Design */
+/* Стили 6-точечного вертикального скролл-индикатора (светлый на светлой теме, тёмный на тёмной) */
 
 .scroll-rail {
   position: fixed;
-  right: 20px;
+  right: 16px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 35;
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .scroll-rail {
-    display: block;
-  }
+  z-index: 60;
 }
 
 .scroll-rail__nav {
@@ -20,88 +13,74 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 12px 8px;
+  gap: 14px;
+  padding: 14px 10px;
   border-radius: var(--radius-pill);
   background: var(--rail-bg);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
-  scroll-target-group: auto;
+  border: 1.5px solid var(--rail-border);
+  box-shadow: var(--rail-shadow);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Вытянутый бегунок поверх точек */
 .scroll-rail__thumb {
   position: absolute;
   left: 50%;
   top: 0;
-  width: 12px;
-  height: 28px;
+  width: 10px;
+  height: 10px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, var(--rail-thumb-start) 0%, var(--rail-thumb-end) 100%);
-  box-shadow: 0 0 12px rgba(254, 167, 167, 0.45);
+  background-color: #FEA7A7;
+  transform: translateX(-50%);
   pointer-events: none;
-  transform: translate3d(-50%, var(--rail-thumb-y, 16px), 0);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), height 0.16s ease;
   z-index: 2;
-}
-
-.scroll-rail__nav.is-scrolling .scroll-rail__thumb {
-  height: 34px;
+  will-change: transform, height, background-color;
 }
 
 .scroll-rail__link {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
+  width: 18px;
+  height: 16px;
   text-decoration: none;
   z-index: 1;
 }
 
 .scroll-rail__dot {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--rail-dot);
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.16s ease, transform 0.16s ease;
 }
 
-.scroll-rail__link:hover .scroll-rail__dot,
-.scroll-rail__link:focus-visible .scroll-rail__dot {
-  background: #D4D4D8;
-  transform: scale(1.25);
+.scroll-rail__link:hover .scroll-rail__dot {
+  background: var(--rail-dot-hover);
+  transform: scale(1.15);
 }
 
-.scroll-rail__link:is(:target-current, .target-current, [aria-current='true']) .scroll-rail__dot {
+.scroll-rail__link:is(:target-current, .target-current) .scroll-rail__dot {
   background: transparent;
 }
 
-.scroll-rail__link:focus-visible {
-  outline: 2px solid var(--rail-thumb-start);
-  outline-offset: 2px;
-}
-
-/* Всплывающая подпись слева при наведении или фокусе */
 .scroll-rail__tooltip {
   position: absolute;
   right: calc(100% + 14px);
   top: 50%;
   transform: translateY(-50%) translateX(6px);
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--rail-bg);
-  color: #F4F4F5;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: var(--rail-tooltip-bg);
+  color: var(--rail-tooltip-text);
+  border: 1px solid var(--rail-border);
+  font-size: 0.76rem;
+  font-weight: 600;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  box-shadow: var(--rail-shadow);
+  transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
 .scroll-rail__link:hover .scroll-rail__tooltip,
@@ -110,13 +89,14 @@
   transform: translateY(-50%) translateX(0);
 }
 
-@media (forced-colors: active) {
-  .scroll-rail__nav {
-    border: 1px solid CanvasText;
+@media (max-width: 1023px) {
+  .scroll-rail {
+    display: none;
   }
+}
 
-  .scroll-rail__dot,
+@media (prefers-reduced-motion: reduce) {
   .scroll-rail__thumb {
-    forced-color-adjust: none;
+    will-change: auto;
   }
 }

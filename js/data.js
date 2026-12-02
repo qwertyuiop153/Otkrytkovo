@@ -42,9 +42,9 @@ export const PALETTES = Object.freeze([
       border: '#E57F85'
     },
     swatches: [
-      { label: 'Фон (начало)', hex: '#FFFEE9' },
-      { label: 'Фон (финал)', hex: '#FFE0F0' },
-      { label: 'Карточки', hex: '#FFFFFF' },
+      { label: 'Фон 1', hex: '#FFFEE9' },
+      { label: 'Фон 2', hex: '#FFE0F0' },
+      { label: 'Карта', hex: '#FFFFFF' },
       { label: 'Текст', hex: '#000000' },
       { label: 'Акцент', hex: '#FEA7A7' }
     ]
@@ -70,8 +70,8 @@ export const PALETTES = Object.freeze([
     },
     swatches: [
       { label: 'Фон', hex: '#121214' },
-      { label: 'Поверхность', hex: '#1A1A1E' },
-      { label: 'Контейнеры', hex: '#35353A' },
+      { label: 'Блок', hex: '#1A1A1E' },
+      { label: 'Плашка', hex: '#35353A' },
       { label: 'Текст', hex: '#DFDFDF' },
       { label: 'Акцент', hex: '#EE9D9D' }
     ]
@@ -96,9 +96,9 @@ export const PALETTES = Object.freeze([
       border: '#D88A5E'
     },
     swatches: [
-      { label: 'Фон (начало)', hex: '#FFF7EE' },
-      { label: 'Фон (финал)', hex: '#FFE4CE' },
-      { label: 'Карточки', hex: '#FFFFFF' },
+      { label: 'Фон 1', hex: '#FFF7EE' },
+      { label: 'Фон 2', hex: '#FFE4CE' },
+      { label: 'Карта', hex: '#FFFFFF' },
       { label: 'Текст', hex: '#121214' },
       { label: 'Акцент', hex: '#FECBA7' }
     ]

@@ -1,9 +1,56 @@
-/* Зона участника 2: стили раздела «Типографика» */
+/* Стили заглушки модуля участника 2: «Типографика» */
+
+.stub-card {
+  border-style: dashed;
+  border-width: 1.5px;
+  border-color: var(--border-dashed);
+}
+
+.stub-card__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.stub-card__item {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.stub-card__item dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.stub-card__item dd {
+  margin: 4px 0 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.stub-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
 
 .typography-slot__preview {
-  margin-top: var(--space-3);
-  padding: var(--space-3);
+  padding: 20px 22px;
   border-radius: var(--radius-md);
-  background: var(--surface-soft);
-  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  border: 1px dashed var(--border-brand);
+  font-family: var(--font-brand);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
