@@ -1,470 +1,334 @@
 import { DEMO_STATE } from '../data.js';
-import {
-  getActiveFont,
-  getActivePalette,
-  getState,
-  getStorageStatus,
-  resetState,
-  subscribe,
-  updateState
-} from '../state.js';
+import { renderIcon } from '../icons.js';
+import { getActiveFont, getActivePalette, getState, getStorageStatus, resetState, subscribe, updateState } from '../state.js';
 
 /**
- * Доступная отложенная валидация полей брифа (:user-invalid + ARIA-синхронизация).
- * Следует правилам validate-input-after-interaction и accessible-error-announcement.
+ * Автоматически подстраивает высоту многострочного слогана без полосы прокрутки.
  */
-function setupFieldValidation(form) {
-  const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
-  const dirtyState = new WeakMap();
-  const flagged = new WeakSet();
-  const announced = new WeakSet();
-
-  const announcer = document.createElement('div');
-  announcer.setAttribute('aria-live', 'polite');
-  announcer.className = 'visually-hidden';
-  document.body.append(announcer);
-
-  let announceTimer = null;
-  let announcedField = null;
-
-  function linkError(input, shown) {
-    const errorId = input.dataset.error;
-    if (!errorId) return;
-    const ids = (input.getAttribute('aria-describedby') || '')
-      .split(/\s+/)
-      .filter((id) => id && id !== errorId);
-    if (shown) ids.push(errorId);
-    if (ids.length) {
-      input.setAttribute('aria-describedby', ids.join(' '));
-    } else {
-      input.removeAttribute('aria-describedby');
-    }
-  }
-
-  function applyWhitespaceValidity(input) {
-    if (!input.required) return;
-    if (input.value.trim().length === 0) {
-      input.setCustomValidity(input.dataset.emptyMsg || 'Поле не должно быть пустым.');
-    } else {
-      input.setCustomValidity('');
-    }
-  }
-
-  function announceError(input) {
-    const errorEl = document.getElementById(input.dataset.error || '');
-    if (!errorEl) return;
-    const labelText = input.labels?.[0]?.textContent?.replace(/\*/g, '').trim() || '';
-    const msg = errorEl.textContent.replace(/\s+/g, ' ').trim();
-    clearTimeout(announceTimer);
-    announcer.textContent = '';
-    announcedField = input;
-    announceTimer = setTimeout(() => {
-      announcer.textContent = labelText ? `${labelText}: ${msg}` : msg;
-    }, 400);
-  }
-
-  function syncField(input, announce = false) {
-    if (!input.matches?.('input, textarea')) return;
-    applyWhitespaceValidity(input);
-
-    const isInvalid = supportsUserInvalid
-      ? input.matches(':user-invalid')
-      : Boolean(dirtyState.get(input)?.hasBlurred && !input.validity.valid);
-
-    if (!supportsUserInvalid && dirtyState.get(input)?.hasBlurred) {
-      input.classList.toggle('user-invalid-fallback', isInvalid);
-      input.classList.toggle('user-valid-fallback', !isInvalid);
-    }
-
-    if (isInvalid) {
-      if (announce && !announced.has(input)) {
-        announceError(input);
-        announced.add(input);
-      }
-      input.setAttribute('aria-invalid', 'true');
-      linkError(input, true);
-      flagged.add(input);
-    } else if (flagged.has(input) || input.getAttribute('aria-invalid') !== 'true') {
-      input.setAttribute('aria-invalid', 'false');
-      linkError(input, false);
-      flagged.delete(input);
-      announced.delete(input);
-      if (announcedField === input) {
-        clearTimeout(announceTimer);
-        announcer.textContent = '';
-      }
-    }
-  }
-
-  const inputs = [...form.querySelectorAll('input, textarea')];
-  inputs.forEach((input) => {
-    input.setAttribute('aria-invalid', 'false');
-  });
-
-  form.addEventListener(
-    'blur',
-    (event) => {
-      const input = event.target;
-      if (!input.matches?.('input, textarea')) return;
-      const st = dirtyState.get(input) || { hasInteracted: false, hasBlurred: false };
-      st.hasInteracted = true;
-      st.hasBlurred = true;
-      dirtyState.set(input, st);
-      syncField(input, true);
-    },
-    true
-  );
-
-  form.addEventListener('input', (event) => {
-    const input = event.target;
-    if (!input.matches?.('input, textarea')) return;
-    const st = dirtyState.get(input) || { hasInteracted: false, hasBlurred: false };
-    st.hasInteracted = true;
-    dirtyState.set(input, st);
-    syncField(input, false);
-  });
-
-  form.addEventListener('reset', () => {
-    inputs.forEach((input) => {
-      dirtyState.delete(input);
-      input.classList.remove('user-invalid-fallback', 'user-valid-fallback');
-      input.setCustomValidity('');
-      input.setAttribute('aria-invalid', 'false');
-      linkError(input, false);
-      flagged.delete(input);
-      announced.delete(input);
-    });
-    clearTimeout(announceTimer);
-    announcer.textContent = '';
-  });
-
-  return {
-    resetValidationVisuals() {
-      inputs.forEach((input) => {
-        dirtyState.delete(input);
-        input.classList.remove('user-invalid-fallback', 'user-valid-fallback');
-        input.setCustomValidity('');
-        input.setAttribute('aria-invalid', 'false');
-        linkError(input, false);
-        flagged.delete(input);
-        announced.delete(input);
-      });
-    }
-  };
+function resizeTextarea(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
 }
 
+/**
+ * Инициализирует Первый экран и бриф брендбука (#hero-root):
+ * - знакомство с брендом и карточки бренд-платформы (Аудитория, Цель, Характер);
+ * - бесшовное inline-редактирование Названия и Слогана прямо в тексте (Вариант 1);
+ * - подсказка при пустом обязательном поле, сохранение в localStorage и сброс к демоданным.
+ */
 export function initBriefSection() {
   const heroRoot = document.getElementById('hero-root');
-  const briefRoot = document.getElementById('brief-root');
-  if (!heroRoot || !briefRoot) return;
+  if (!heroRoot) return;
 
-  heroRoot.className = 'card hero-grid';
   heroRoot.innerHTML = `
-    <div class="hero-copy">
-      <span class="section-kicker">01 · Знакомство с брендом</span>
-      <h1 id="hero-heading" class="hero-copy__title"></h1>
-      <p id="hero-slogan" class="hero-copy__slogan"></p>
-      <p class="hero-copy__desc">
-        Сервис для тёплого общения и обмена настоящими бумажными открытками по всему миру:
-        подбор собеседника по интересам и MBTI, диалог до согласия и трекер пути каждой карточки.
-      </p>
-      <div class="hero-copy__actions">
-        <a href="#brief" class="btn btn--primary">Настроить бриф ↓</a>
-        <a href="#color" class="btn btn--secondary">Подобрать палитру</a>
-      </div>
+    <div class="hero-top-row">
+      <span class="section-kicker">Часть 1 · Первый экран и бриф бренда</span>
+      <span id="brief-storage-badge" class="section-kicker">Сохранено локально</span>
     </div>
 
-    <div class="hero-postcard" aria-label="Предпросмотр визитки бренда">
-      <div class="hero-postcard__top">
-        <div>
-          <div class="hero-postcard__meta">Бренд-карточка · Демо</div>
-          <div id="hero-card-name" class="hero-postcard__brand"></div>
-        </div>
-        <div class="hero-postcard__stamp" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="30" height="30" fill="none">
-            <rect x="4" y="8" width="28" height="20" rx="4" stroke="currentColor" stroke-width="2" />
-            <path d="M6 11l12 9 12-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
-        </div>
-      </div>
-      <div id="hero-card-slogan" class="hero-postcard__slogan"></div>
-      <div class="hero-postcard__bottom">
-        <ul id="hero-character-tags" class="pill-list" aria-label="Характер бренда"></ul>
-        <div id="hero-swatch-dots" class="swatch-dots" aria-hidden="true"></div>
-      </div>
-    </div>
-  `;
+    <form id="brand-inline-form" novalidate>
+      <h1 id="hero-section-label" class="visually-hidden">Брендбук «Открытково»</h1>
 
-  briefRoot.className = 'brief-grid';
-  briefRoot.innerHTML = `
-    <div class="brief-stack">
-      <div class="card">
-        <div class="section-header">
-          <span class="section-kicker">02 · Бриф и вводные</span>
-          <h2 id="brief-heading">Бриф бренда «Открытково»</h2>
-          <p class="section-lead">
-            Отредактируйте название и слоган — изменения сразу отразятся в общем результате,
-            примерах палитры и следующих разделах брендбука.
+      <div class="hero-workspace">
+        <div class="hero-workspace__copy">
+          <p id="inline-edit-global-hint" class="inline-edit-hint">
+            ${renderIcon('edit')}
+            <span>Нажмите на название или слоган, чтобы примерить свой текст для всего брендбука</span>
           </p>
-        </div>
 
-        <div class="brief-facts" aria-label="Постоянный контекст бренда">
-          <div class="brief-facts__row">
-            <span class="brief-facts__label">Целевая аудитория</span>
-            <p id="brief-audience" class="brief-facts__value"></p>
-          </div>
-          <div class="brief-facts__row">
-            <span class="brief-facts__label">Задача бренда</span>
-            <p id="brief-goal" class="brief-facts__value"></p>
-          </div>
-          <div class="brief-facts__row">
-            <span class="brief-facts__label">Характер</span>
-            <ul id="brief-character-list" class="pill-list"></ul>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <form id="brief-form" class="brief-form" novalidate aria-labelledby="brief-form-title">
-          <h3 id="brief-form-title">Редактирование названия и слогана</h3>
-
-          <div class="field">
-            <label class="field__label" for="brand-name-input">
-              Название бренда <span class="field__required" aria-hidden="true">*</span>
-            </label>
-            <span id="brand-name-hint" class="field__hint">
-              Например: «Открытково» или ваше рабочее название (до 60 символов).
-            </span>
-            <input
-              id="brand-name-input"
-              name="brandName"
-              type="text"
-              class="field__input"
-              required
-              maxlength="60"
-              aria-describedby="brand-name-hint"
-              data-error="brand-name-error"
-              data-empty-msg="Введите название бренда, чтобы обновить общий результат."
-            >
-            <div id="brand-name-error" class="field__error">
-              <span aria-hidden="true">✕</span>
-              <span>Введите название бренда (нельзя оставлять поле пустым).</span>
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="field__label" for="brand-slogan-input">
-              Слоган бренда <span class="field__required" aria-hidden="true">*</span>
-            </label>
-            <span id="brand-slogan-hint" class="field__hint">
-              Короткая фраза о пользе и настроении бренда (до 120 символов).
-            </span>
-            <input
-              id="brand-slogan-input"
-              name="brandSlogan"
-              type="text"
-              class="field__input"
-              required
-              maxlength="120"
-              aria-describedby="brand-slogan-hint"
-              data-error="brand-slogan-error"
-              data-empty-msg="Введите слоган бренда, чтобы обновить примеры и брендбук."
-            >
-            <div id="brand-slogan-error" class="field__error">
-              <span aria-hidden="true">✕</span>
-              <span>Введите слоган бренда (нельзя оставлять поле пустым).</span>
-            </div>
-          </div>
-
-          <div class="storage-note">
-            <strong>Локальное сохранение:</strong> черновик сохраняется только в этом браузере
-            (<code>localStorage</code>, ключ <code>brandbook-draft</code>). Сайт не отправляет
-            данные на сервер, поэтому открытая по ссылке копия на другом устройстве покажет исходный бренд.
-          </div>
-
-          <div class="brief-form__actions">
-            <div class="brief-form__buttons">
-              <button id="brief-reset-btn" type="button" class="btn btn--secondary">
-                Сбросить к демоданным
+          <div class="inline-field">
+            <label for="inline-brand-name" class="visually-hidden">Название бренда (обязательно)</label>
+            <div class="inline-field__control-row">
+              <input
+                id="inline-brand-name"
+                name="name"
+                type="text"
+                class="inline-title-input"
+                required
+                maxlength="40"
+                placeholder="Введите название бренда"
+                aria-describedby="inline-edit-global-hint"
+              >
+              <button
+                type="button"
+                class="inline-edit__pencil-btn"
+                data-focus-target="inline-brand-name"
+                aria-label="Редактировать название бренда"
+                title="Редактировать название"
+              >
+                ${renderIcon('edit')}
               </button>
-              <a href="#color" class="btn btn--primary">Выбрать цвет →</a>
             </div>
-            <span id="brief-save-status" class="save-status" role="status" aria-live="polite"></span>
+            <p id="inline-name-error" class="inline-field__error" data-error-for="name"></p>
           </div>
-        </form>
+
+          <div class="inline-field">
+            <label for="inline-brand-slogan" class="visually-hidden">Слоган бренда (обязательно)</label>
+            <div class="inline-field__control-row">
+              <textarea
+                id="inline-brand-slogan"
+                name="slogan"
+                rows="2"
+                class="inline-slogan-input"
+                required
+                maxlength="100"
+                placeholder="Введите слоган бренда"
+                aria-describedby="inline-edit-global-hint"
+              ></textarea>
+              <button
+                type="button"
+                class="inline-edit__pencil-btn"
+                data-focus-target="inline-brand-slogan"
+                aria-label="Редактировать слоган бренда"
+                title="Редактировать слоган"
+              >
+                ${renderIcon('edit')}
+              </button>
+            </div>
+            <p id="inline-slogan-error" class="inline-field__error" data-error-for="slogan"></p>
+          </div>
+
+          <p class="hero-workspace__lead">
+            Сервис тёплого глобального общения и обмена настоящими бумажными открытками:
+            подбор собеседника по интересам и типу личности (MBTI), переписка 24–48 часов и обмен адресами по взаимному согласию.
+          </p>
+
+          <div class="hero-workspace__chips" data-hero="character-tags" aria-label="Характер бренда"></div>
+
+          <div class="hero-workspace__actions">
+            <a href="#color" class="btn btn--primary">Выбрать палитру</a>
+            <button type="button" id="hero-reset-btn" class="btn btn--peach">Сбросить к «Открытково»</button>
+          </div>
+
+          <p id="brief-live-status" class="brief-live-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="hero-showcase__art">
+            <div class="hero-showcase__art-head">
+              <span class="hero-showcase__art-label">Образ бренда</span>
+              <span class="hero-showcase__badge" data-hero="palette-name">Утренняя открытка</span>
+            </div>
+            <div class="hero-showcase__img-wrap">
+              <img
+                src="./assets/brand/postcards/stack.png"
+                alt="Фирменная иллюстрация стопки открыток бренда Открытково"
+                class="hero-showcase__stack"
+                width="210"
+                height="148"
+              >
+            </div>
+          </div>
+
+          <div class="hero-showcase__summary" aria-live="polite">
+            <span class="hero-showcase__summary-kicker">Общий результат сейчас</span>
+            <strong data-live="name">Открытково</strong>
+            <span data-live="slogan"></span>
+            <span data-live="meta"></span>
+          </div>
+        </div>
       </div>
+    </form>
+
+    <div class="brand-platform-grid" aria-label="Платформа бренда (бриф)">
+      <article class="brand-platform-card">
+        <span class="brand-platform-card__label">Целевая аудитория</span>
+        <h2 class="brand-platform-card__title">Кто общается в сервисе</h2>
+        <p class="brand-platform-card__text" data-live="audience"></p>
+      </article>
+
+      <article class="brand-platform-card">
+        <span class="brand-platform-card__label">Цель бренда</span>
+        <h2 class="brand-platform-card__title">Зачем существует проект</h2>
+        <p class="brand-platform-card__text" data-live="goal"></p>
+      </article>
+
+      <article class="brand-platform-card">
+        <span class="brand-platform-card__label">Характер</span>
+        <h2 class="brand-platform-card__title">Тон коммуникации</h2>
+        <p class="brand-platform-card__text" data-live="character"></p>
+      </article>
     </div>
 
-    <article id="live-result" class="card live-result-card" tabindex="-1" aria-labelledby="live-result-heading">
-      <div class="section-header" style="margin-bottom: 0;">
-        <span class="section-kicker">03 · Обновление общего результата</span>
-        <h3 id="live-result-heading">Живой результат настроек</h3>
-        <p class="section-lead">
-          Синхронное превью текущих данных из <code>state.js</code>, которое передаётся в цвет и в разделы второго участника.
-        </p>
-      </div>
-
-      <div class="live-result-preview">
-        <div class="live-result-preview__header">
-          <span class="status-chip" id="live-result-palette-badge"></span>
-          <span class="field__hint" id="live-result-font-badge"></span>
-        </div>
-        <p id="live-result-name" class="live-result-preview__name"></p>
-        <p id="live-result-slogan" class="live-result-preview__slogan"></p>
-        <ul id="live-result-tags" class="pill-list" aria-label="Теги характера в превью"></ul>
-      </div>
-
-      <dl class="live-result-meta">
-        <div class="live-result-meta__box">
-          <dt>Палитра (paletteId)</dt>
-          <dd id="live-result-palette-id"></dd>
-        </div>
-        <div class="live-result-meta__box">
-          <dt>Шрифт (fontId)</dt>
-          <dd id="live-result-font-id"></dd>
-        </div>
-        <div class="live-result-meta__box">
-          <dt>Длина текста</dt>
-          <dd id="live-result-lengths"></dd>
-        </div>
-      </dl>
-    </article>
+    <div class="brief-footer-bar">
+      <span>
+        Настройки сохраняются локально в <code>localStorage</code> (ключ <code>brandbook-draft</code>) только в текущем браузере:
+        сайт не отправляет данные на сервер, и ссылка не переносит правки другому человеку.
+      </span>
+    </div>
   `;
 
-  const form = document.getElementById('brief-form');
-  const nameInput = document.getElementById('brand-name-input');
-  const sloganInput = document.getElementById('brand-slogan-input');
-  const resetBtn = document.getElementById('brief-reset-btn');
-  const saveStatusEl = document.getElementById('brief-save-status');
+  const form = document.getElementById('brand-inline-form');
+  const nameInput = document.getElementById('inline-brand-name');
+  const sloganInput = document.getElementById('inline-brand-slogan');
+  const resetBtn = document.getElementById('hero-reset-btn');
+  const liveStatus = document.getElementById('brief-live-status');
+  const storageBadge = document.getElementById('brief-storage-badge');
 
   nameInput.defaultValue = DEMO_STATE.name;
   sloganInput.defaultValue = DEMO_STATE.slogan;
-  nameInput.value = getState().name;
-  sloganInput.value = getState().slogan;
 
-  const validation = setupFieldValidation(form);
+  const interactedMap = new WeakMap();
 
-  function renderPills(container, items) {
-    container.innerHTML = '';
-    for (const label of items) {
-      const li = document.createElement('li');
-      li.className = 'pill-tag';
-      li.textContent = label;
-      container.append(li);
+  function setFieldValidity(input, fieldName, errorMessage) {
+    const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+    const interacted = interactedMap.get(input) === true;
+    const showErr = interacted && Boolean(errorMessage);
+    const errId = `inline-${fieldName}-error`;
+
+    input.classList.toggle('user-invalid-fallback', showErr);
+    if (showErr) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', `inline-edit-global-hint ${errId}`);
+    } else {
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', 'inline-edit-global-hint');
+    }
+
+    if (errorEl) {
+      errorEl.textContent = showErr ? errorMessage : '';
     }
   }
 
-  function renderUpdates(state, storageStatus) {
-    const status = storageStatus || getStorageStatus();
+  function validateRequiredField(input) {
+    if (!input.value.trim()) {
+      return input.name === 'name'
+        ? 'Название не должно быть пустым — введите название бренда или нажмите «Сбросить к Открытково».'
+        : 'Слоган не должен быть пустым — введите фразу или сбросьте к демо-версии.';
+    }
+    return '';
+  }
+
+  function syncInputsFromState(state) {
+    if (document.activeElement !== nameInput) {
+      nameInput.value = state.name ?? '';
+    }
+    if (document.activeElement !== sloganInput) {
+      sloganInput.value = state.slogan ?? '';
+    }
+    resizeTextarea(sloganInput);
+  }
+
+  function renderBoundOutputs(state, storageStatus) {
     const palette = getActivePalette(state);
     const font = getActiveFont(state);
 
-    const trimmedName = state.name.trim();
-    const trimmedSlogan = state.slogan.trim();
-    const displayName = trimmedName || 'Укажите название бренда';
-    const displaySlogan = trimmedSlogan || 'Добавьте слоган бренда в форме брифа';
+    const safeName = state.name.trim() || 'Укажите название (пустое поле)';
+    const safeSlogan = state.slogan.trim() || 'Укажите слоган бренда для отображения в примерах';
+    const charList = Array.isArray(state.character) && state.character.length ? state.character : ['Дружелюбный'];
 
-    const heroHeading = document.getElementById('hero-heading');
-    const heroSlogan = document.getElementById('hero-slogan');
-    const heroCardName = document.getElementById('hero-card-name');
-    const heroCardSlogan = document.getElementById('hero-card-slogan');
-    const heroTags = document.getElementById('hero-character-tags');
-    const heroDots = document.getElementById('hero-swatch-dots');
+    heroRoot.querySelector('[data-hero="palette-name"]').textContent = palette.name;
+    heroRoot.querySelector('[data-live="name"]').textContent = safeName;
+    heroRoot.querySelector('[data-live="slogan"]').textContent = safeSlogan;
+    heroRoot.querySelector('[data-live="meta"]').textContent = `Палитра: ${palette.name} · Шрифт: ${font.name}`;
 
-    if (heroHeading) heroHeading.textContent = displayName;
-    if (heroSlogan) heroSlogan.textContent = displaySlogan;
-    if (heroCardName) heroCardName.textContent = displayName;
-    if (heroCardSlogan) heroCardSlogan.textContent = displaySlogan;
-    if (heroTags) renderPills(heroTags, state.character);
+    heroRoot.querySelector('[data-live="audience"]').textContent = state.audience || DEMO_STATE.audience;
+    heroRoot.querySelector('[data-live="goal"]').textContent = state.goal || DEMO_STATE.goal;
+    heroRoot.querySelector('[data-live="character"]').textContent = charList.join(' · ');
 
-    if (heroDots) {
-      heroDots.innerHTML = '';
-      for (const hex of [palette.colors.bgEnd, palette.colors.surface, palette.colors.accent]) {
-        const dot = document.createElement('span');
-        dot.className = 'swatch-dots__item';
-        dot.style.backgroundColor = hex;
-        heroDots.append(dot);
-      }
+    const tagContainer = heroRoot.querySelector('[data-hero="character-tags"]');
+    tagContainer.innerHTML = '';
+    for (const trait of charList) {
+      const chip = document.createElement('span');
+      chip.className = 'brand-pill-tag';
+      chip.textContent = trait;
+      tagContainer.append(chip);
     }
 
-    const audienceEl = document.getElementById('brief-audience');
-    const goalEl = document.getElementById('brief-goal');
-    const charListEl = document.getElementById('brief-character-list');
-    if (audienceEl) audienceEl.textContent = state.audience;
-    if (goalEl) goalEl.textContent = state.goal;
-    if (charListEl) renderPills(charListEl, state.character);
-
-    if (status.status === 'reset') {
-      form.reset();
-      validation.resetValidationVisuals();
-    }
-
-    // Обновляем значения инпутов, только если пользователь сейчас в них не печатает
-    if (nameInput && document.activeElement !== nameInput && nameInput.value !== state.name) {
-      nameInput.value = state.name;
-    }
-    if (sloganInput && document.activeElement !== sloganInput && sloganInput.value !== state.slogan) {
-      sloganInput.value = state.slogan;
-    }
-
-    const liveName = document.getElementById('live-result-name');
-    const liveSlogan = document.getElementById('live-result-slogan');
-    const liveTags = document.getElementById('live-result-tags');
-    const livePaletteBadge = document.getElementById('live-result-palette-badge');
-    const liveFontBadge = document.getElementById('live-result-font-badge');
-    const livePaletteId = document.getElementById('live-result-palette-id');
-    const liveFontId = document.getElementById('live-result-font-id');
-    const liveLengths = document.getElementById('live-result-lengths');
-
-    if (liveName) {
-      liveName.textContent = displayName;
-      liveName.classList.toggle('live-result-preview__is-empty', !trimmedName);
-    }
-    if (liveSlogan) {
-      liveSlogan.textContent = displaySlogan;
-      liveSlogan.classList.toggle('live-result-preview__is-empty', !trimmedSlogan);
-    }
-    if (liveTags) renderPills(liveTags, state.character);
-    if (livePaletteBadge) livePaletteBadge.textContent = `Палитра: ${palette.name}`;
-    if (liveFontBadge) liveFontBadge.textContent = font.name;
-    if (livePaletteId) livePaletteId.textContent = `${palette.name} (${palette.id})`;
-    if (liveFontId) liveFontId.textContent = `${font.name} (${font.id})`;
-    if (liveLengths) {
-      liveLengths.textContent = `${trimmedName.length} / ${trimmedSlogan.length} симв.`;
-    }
-
-    if (saveStatusEl) {
-      if (!status.ok) {
-        saveStatusEl.textContent = '⚠ Работа без localStorage';
-        saveStatusEl.classList.add('save-status--warn');
-      } else if (status.status === 'reset') {
-        saveStatusEl.textContent = '✓ Сброшено к демоданным «Открытково»';
-        saveStatusEl.classList.remove('save-status--warn');
-      } else {
-        saveStatusEl.textContent = '✓ Черновик сохранён в браузере';
-        saveStatusEl.classList.remove('save-status--warn');
-      }
+    if (storageBadge) {
+      storageBadge.textContent = storageStatus?.ok ? 'Сохранено локально' : 'Режим без сохранения';
     }
   }
 
-  nameInput.addEventListener('input', (event) => {
-    updateState({ name: event.target.value });
+  const initial = getState();
+  syncInputsFromState(initial);
+  renderBoundOutputs(initial, getStorageStatus());
+
+  [nameInput, sloganInput].forEach((input) => {
+    input.addEventListener('input', () => {
+      if (input === sloganInput) resizeTextarea(sloganInput);
+      updateState({ [input.name]: input.value });
+      if (interactedMap.get(input)) {
+        const err = validateRequiredField(input);
+        setFieldValidity(input, input.name, err);
+        if (!err && liveStatus.classList.contains('is-error')) {
+          liveStatus.classList.remove('is-error');
+          liveStatus.textContent = '';
+        }
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      interactedMap.set(input, true);
+      const err = validateRequiredField(input);
+      setFieldValidity(input, input.name, err);
+      if (err) {
+        liveStatus.classList.add('is-error');
+        liveStatus.textContent = err;
+      }
+    });
   });
 
-  sloganInput.addEventListener('input', (event) => {
-    updateState({ slogan: event.target.value });
+  // Enter в заголовке подтверждает ввод и переносит фокус к слогану (или снимает)
+  nameInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      interactedMap.set(nameInput, true);
+      const err = validateRequiredField(nameInput);
+      setFieldValidity(nameInput, 'name', err);
+      if (!err) {
+        liveStatus.classList.remove('is-error');
+        liveStatus.textContent = 'Название обновлено по всему брендбуку.';
+        sloganInput.focus();
+      } else {
+        liveStatus.classList.add('is-error');
+        liveStatus.textContent = err;
+      }
+    }
   });
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  sloganInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sloganInput.blur();
+      if (!validateRequiredField(sloganInput)) {
+        liveStatus.classList.remove('is-error');
+        liveStatus.textContent = 'Слоган обновлён по всему брендбуку.';
+      }
+    }
   });
 
-  resetBtn.addEventListener('click', () => {
+  heroRoot.querySelectorAll('[data-focus-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-focus-target');
+      const el = targetId ? document.getElementById(targetId) : null;
+      if (el) {
+        el.focus();
+        el.setSelectionRange?.(el.value.length, el.value.length);
+      }
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => {
     resetState();
-    validation.resetValidationVisuals();
-    nameInput.focus();
+    liveStatus.classList.remove('is-error');
+    liveStatus.textContent = 'Восстановлены исходные демо-данные «Открытково».';
   });
 
-  renderUpdates(getState(), getStorageStatus());
-  subscribe(renderUpdates);
+  window.addEventListener('resize', () => resizeTextarea(sloganInput));
+  document.fonts?.ready?.then(() => resizeTextarea(sloganInput));
+
+  subscribe((state, status) => {
+    if (status?.status === 'reset') {
+      form.reset();
+      interactedMap.delete(nameInput);
+      interactedMap.delete(sloganInput);
+      setFieldValidity(nameInput, 'name', '');
+      setFieldValidity(sloganInput, 'slogan', '');
+      liveStatus.classList.remove('is-error');
+      syncInputsFromState(state);
+    }
+    renderBoundOutputs(state, status);
+  });
 }

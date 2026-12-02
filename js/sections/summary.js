@@ -16,18 +16,27 @@ export function initSummarySection() {
 
     root.innerHTML = '';
 
-    const kicker = document.createElement('span');
-    kicker.className = 'section-kicker';
-    kicker.textContent = 'Раздел участника 2 · Заглушка';
+    const header = document.createElement('div');
+    header.className = 'section-header-row';
 
+    const titleWrap = document.createElement('div');
     const title = document.createElement('h2');
     title.id = 'summary-heading';
-    title.textContent = 'Применение, итоговый брендбук и печать';
+    title.className = 'section-heading-upper';
+    title.textContent = 'ПРИМЕНЕНИЕ, ИТОГ И ПЕЧАТЬ';
 
     const desc = document.createElement('p');
     desc.className = 'summary-slot__notice';
     desc.textContent =
-      'Зона второго участника команды: здесь появятся постер и карточка соцсетей, переключатель композиций (layoutId), сводный брендбук и кнопка «Печать / PDF». Данные ниже уже синхронизируются с вашими правками.';
+      'Зона второго участника команды: постер и карточка соцсетей, переключатель композиций (layoutId), сводный брендбук и кнопка «Печать / PDF».';
+
+    titleWrap.append(title, desc);
+
+    const kicker = document.createElement('span');
+    kicker.className = 'section-kicker';
+    kicker.textContent = 'Участник 2 · Заглушка';
+
+    header.append(titleWrap, kicker);
 
     const meta = document.createElement('dl');
     meta.className = 'stub-card__meta';
@@ -56,7 +65,7 @@ export function initSummarySection() {
       <a href="#color" class="btn btn--secondary btn--sm">Настроить цвет</a>
     `;
 
-    root.append(kicker, title, desc, meta, footer);
+    root.append(header, meta, footer);
   }
 
   render(getState());

@@ -1,314 +1,378 @@
-/* Секция 1: Первый экран, бриф и обновление общего результата */
+/* Первый экран и бриф брендбука «Открытково» с inline-редактированием на месте */
 
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-  gap: var(--space-5);
-  align-items: center;
-}
-
-@media (max-width: 900px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-  }
-}
-
-.hero-copy {
+.hero-top-row {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.hero-copy__title {
-  margin-bottom: 0;
-  overflow-wrap: anywhere;
-}
-
-.hero-copy__slogan {
-  font-size: var(--text-h3);
-  font-weight: 500;
-  color: var(--text-primary);
-  margin-bottom: 0;
-  overflow-wrap: anywhere;
-}
-
-.hero-copy__desc {
-  color: var(--text-secondary);
-  margin-bottom: 0;
-  max-width: 58ch;
-}
-
-.hero-copy__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding-top: var(--space-1);
-}
-
-/* Правая карточка первого экрана (визуальный мотив открытки из UI Kit) */
-.hero-postcard {
-  position: relative;
-  padding: var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  border: 1.5px solid var(--border-brand);
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.hero-postcard__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.hero-postcard__stamp {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 62px;
-  border-radius: 10px;
-  border: 2px dashed var(--border-brand);
-  background: var(--surface-soft);
-  color: var(--text-primary);
-}
-
-.hero-postcard__meta {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.hero-postcard__brand {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  margin-top: 4px;
-  overflow-wrap: anywhere;
-}
-
-.hero-postcard__slogan {
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface-muted);
-  border: 1px solid var(--border-subtle);
-  font-size: 1rem;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.hero-postcard__bottom {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.pill-list {
-  display: flex;
+  gap: 12px;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  margin-bottom: 18px;
 }
 
-.pill-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 12px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-brand);
-  background: var(--surface);
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.swatch-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.swatch-dots__item {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--border-control);
-}
-
-/* Сетка брифа */
-.brief-grid {
+.hero-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.85fr);
+  gap: clamp(20px, 3vw, 34px);
   align-items: start;
 }
 
-@media (max-width: 900px) {
-  .brief-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.brief-stack {
+.hero-workspace__copy {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
 }
 
-.brief-facts {
+.inline-edit-hint {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.inline-edit-hint .ui-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--border-brand);
+}
+
+/* Бесшовные inline-поля для заголовка и слогана прямо в брендбуке */
+.inline-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 4px;
+  min-width: 0;
 }
 
-.brief-facts__row {
+.inline-field__control-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inline-title-input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 42px 8px 12px;
+  border: 1.5px solid transparent;
+  border-bottom: 1.5px dashed var(--border-dashed);
+  border-radius: 14px;
+  background: transparent;
+  font-size: clamp(1.75rem, 1.35rem + 1.55vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.inline-title-input:hover {
+  background: var(--surface-muted);
+  border-color: var(--border-dashed);
+}
+
+.inline-title-input:focus-visible {
+  background: var(--input-bg);
+  border-color: var(--accent);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.inline-slogan-input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 42px 8px 12px;
+  border: 1.5px solid transparent;
+  border-bottom: 1.5px dashed var(--border-dashed);
+  border-radius: 14px;
+  background: transparent;
+  font-size: clamp(1.05rem, 0.96rem + 0.45vw, 1.32rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-primary);
+  resize: none;
+  overflow: hidden;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.inline-slogan-input:hover {
+  background: var(--surface-muted);
+  border-color: var(--border-dashed);
+}
+
+.inline-slogan-input:focus-visible {
+  background: var(--input-bg);
+  border-color: var(--accent);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.inline-title-input::placeholder,
+.inline-slogan-input::placeholder {
+  color: var(--text-placeholder);
+  opacity: 0.75;
+}
+
+.inline-title-input:is(:user-invalid, .user-invalid-fallback),
+.inline-slogan-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--status-error-border);
+  background: var(--status-error-bg);
+}
+
+.inline-edit__pencil-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.78;
+  transition: opacity 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.inline-field__control-row:hover .inline-edit__pencil-btn,
+.inline-edit__pencil-btn:hover,
+.inline-edit__pencil-btn:focus-visible {
+  opacity: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+.inline-edit__pencil-btn .ui-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.inline-field__error {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--status-error);
+}
+
+.inline-field__error:empty {
+  display: none;
+}
+
+.hero-workspace__lead {
+  margin: 4px 0 0;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  max-width: 56ch;
+}
+
+.hero-workspace__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.brand-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hero-workspace__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* Правая витрина образа бренда */
+.hero-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.hero-showcase__art {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  padding: 12px 14px 14px;
+}
+
+.hero-showcase__art-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-showcase__art-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.hero-showcase__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.hero-showcase__img-wrap {
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(18, 18, 20, 0.08);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-showcase__stack {
+  width: min(210px, 100%);
+  max-height: 148px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.hero-showcase__summary {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hero-showcase__summary-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+
+.hero-showcase__summary strong {
+  font-size: 0.96rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.hero-showcase__summary span {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Платформа бренда (Бриф: Аудитория, Цель, Характер) в чистом виде брендбука */
+.brand-platform-grid {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.brand-platform-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.brief-facts__label {
-  font-size: 0.8125rem;
-  font-weight: 600;
+.brand-platform-card__label {
+  font-size: 0.76rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--text-secondary);
 }
 
-.brief-facts__value {
+.brand-platform-card__title {
   margin: 0;
-  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-.brief-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.brand-platform-card__text {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
-.storage-note {
+/* Пояснение о локальном черновике и живой статус */
+.brief-footer-bar {
+  margin-top: 16px;
   padding: 12px 16px;
   border-radius: var(--radius-md);
   background: var(--surface-muted);
   border: 1px solid var(--border-subtle);
-  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.83rem;
   color: var(--text-secondary);
 }
 
-.storage-note strong {
-  color: var(--text-primary);
-}
-
-.brief-form__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-top: var(--space-1);
-}
-
-.brief-form__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.save-status {
-  font-size: 0.875rem;
-  font-weight: 500;
+.brief-live-status {
+  margin: 4px 0 0;
+  min-height: 1.2em;
+  font-size: 0.83rem;
+  font-weight: 600;
   color: var(--status-valid);
 }
 
-.save-status--warn {
+.brief-live-status.is-error {
   color: var(--status-error);
 }
 
-/* Карточка «Обновление общего результата» */
-.live-result-card {
-  scroll-margin-top: 92px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  border: 1.5px solid var(--border-brand);
-}
-
-.live-result-card:focus {
-  outline: none;
-}
-
-.live-result-preview {
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-muted);
-  border: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.live-result-preview__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.live-result-preview__name {
-  margin: 0;
-  font-size: var(--text-h2);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.live-result-preview__slogan {
-  margin: 0;
-  font-size: var(--text-body);
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
-}
-
-.live-result-preview__is-empty {
-  font-style: italic;
-  color: var(--status-error);
-}
-
-.live-result-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.live-result-meta__box {
-  padding: 12px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--border-subtle);
-}
-
-.live-result-meta__box dt {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  margin-bottom: 4px;
-}
-
-.live-result-meta__box dd {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+@media (max-width: 820px) {
+  .hero-workspace {
+    grid-template-columns: 1fr;
+  }
 }

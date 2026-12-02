@@ -1,323 +1,252 @@
-/* Секция 2: Выбор палитры и примеры применения к фону, тексту и кнопке */
+/* Стили секций Участника 1 (часть 2): Выбор палитры + Примеры к фону, тексту и кнопке */
 
-.color-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
+/* --- 3. ВЫБОР ГОТОВОЙ ПАЛИТРЫ --- */
 .palette-fieldset {
-  border: 0;
   margin: 0;
   padding: 0;
+  border: none;
+  min-width: 0;
 }
 
 .palette-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+  gap: 16px;
 }
 
-.palette-option {
+.palette-card {
   position: relative;
 }
 
-.palette-option__label {
+.palette-radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.palette-label {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 12px;
   height: 100%;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-muted);
   border: 2px solid var(--border-subtle);
   cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.palette-option__label:hover {
-  border-color: var(--border-brand);
+.palette-label:hover {
   transform: translateY(-2px);
+  border-color: var(--accent);
 }
 
-.palette-option__radio:focus-visible + .palette-option__label {
+.palette-radio:focus-visible + .palette-label {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 
-.palette-option__radio:checked + .palette-option__label {
-  border-color: var(--border-brand);
-  background: var(--surface-muted);
-  box-shadow: var(--shadow-card);
+.palette-card.is-selected .palette-label {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 12px 26px rgba(18, 18, 20, 0.08);
 }
 
-.palette-option__head {
+.palette-card__topbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.palette-option__title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.palette-option__name {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.palette-option__badge {
-  font-size: 0.75rem;
+.palette-card__badge {
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
 
-/* Индикатор выбора не только цветом */
-.palette-option__state {
+.palette-card__state-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-control);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  white-space: nowrap;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
-.palette-option__radio:checked + .palette-option__label .palette-option__state {
+.palette-card__state-pill .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.palette-card.is-selected .palette-card__state-pill {
   background: var(--accent);
-  border-color: var(--border-brand);
   color: var(--on-accent);
 }
 
-.palette-option__desc {
+.palette-card__title {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.palette-card__desc {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
   color: var(--text-secondary);
 }
 
+/* Цветовые блоки (Swatches) с чёткими HEX и подписями */
 .palette-swatches {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: auto;
-  padding-top: var(--space-1);
-}
-
-@media (max-width: 480px) {
-  .palette-swatches {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  gap: 8px;
 }
 
 .palette-swatch {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .palette-swatch__chip {
-  height: 30px;
-  border-radius: var(--radius-sm);
+  height: 44px;
+  border-radius: 12px;
   border: 1px solid var(--border-subtle);
+  forced-color-adjust: none;
 }
 
 .palette-swatch__hex {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--text-secondary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.palette-option__contrast {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   color: var(--text-primary);
-  padding-top: 6px;
+  white-space: nowrap;
+}
+
+.palette-swatch__name {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.palette-card__contrast {
+  margin-top: auto;
+  padding-top: 8px;
   border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
-/* Блок примеров применения: фон, текст, кнопка */
-.color-examples-wrap {
-  scroll-margin-top: 92px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+/* --- 4. ПРИМЕРЫ ПРИМЕНЕНИЯ К ФОНУ, ТЕКСТУ И КНОПКЕ --- */
+.specimen-stage {
+  padding: clamp(16px, 2.2vw, 24px);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--spec-bg-start, #FFFEE9) 0%, var(--spec-bg-end, #FFE0F0) 100%);
+  border: 1.5px solid var(--spec-border, #E57F85);
+  color: var(--spec-text, #000000);
+  forced-color-adjust: none;
 }
 
-.color-examples-wrap:focus {
-  outline: none;
-}
-
-.color-examples-grid {
+.specimen-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
 }
 
 .specimen-card {
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--spec-surface, #FFFFFF);
+  color: var(--spec-text, #000000);
+  border: 1px solid var(--spec-border, rgba(18, 18, 20, 0.14));
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--spec-border, var(--border-subtle));
-  background: var(--spec-surface, var(--surface));
-  color: var(--spec-text, var(--text-primary));
+  gap: 12px;
 }
 
 .specimen-card__tag {
-  display: inline-flex;
   align-self: flex-start;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--spec-border, var(--border-brand));
-  background: var(--spec-surface-soft, var(--surface-soft));
-  color: var(--spec-text, var(--text-primary));
+  background: var(--spec-surface-soft, #FFEAF2);
+  color: var(--spec-text, #000000);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* Пример 1: Фон */
-.specimen-bg-stage {
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--spec-bg-start), var(--spec-bg-end));
-  border: 1px solid var(--spec-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.specimen-bg-inner {
+.specimen-card__surface-box {
   padding: 14px;
   border-radius: var(--radius-sm);
-  background: var(--spec-surface);
-  color: var(--spec-text);
-  border: 1px solid var(--spec-border);
-}
-
-.specimen-bg-inner strong {
-  display: block;
-  margin-bottom: 4px;
-  overflow-wrap: anywhere;
-}
-
-.specimen-bg-inner span {
-  font-size: 0.875rem;
-  color: var(--spec-text-muted);
-  overflow-wrap: anywhere;
-}
-
-.specimen-codes {
+  background: var(--spec-surface-soft, #FFEAF2);
+  color: var(--spec-text, #000000);
+  border: 1px dashed var(--spec-border, #E57F85);
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 6px;
-  margin-top: auto;
+}
+
+.specimen-card__surface-box code {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--spec-text-muted);
+  font-size: 0.78rem;
 }
 
-.specimen-codes code {
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--spec-surface-soft);
-  color: var(--spec-text);
-}
-
-/* Пример 2: Текст */
-.specimen-type-title {
+.specimen-card__title {
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--spec-text);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--spec-text, #000000);
   overflow-wrap: anywhere;
 }
 
-.specimen-type-slogan {
+.specimen-card__body {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--spec-text);
+  font-size: 0.94rem;
+  color: var(--spec-text, #000000);
   overflow-wrap: anywhere;
 }
 
-.specimen-type-caption {
+.specimen-card__muted {
   margin: 0;
-  font-size: 0.875rem;
-  color: var(--spec-text-muted);
+  font-size: 0.82rem;
+  color: var(--spec-text-muted, #484852);
+  overflow-wrap: anywhere;
 }
 
-/* Пример 3: Кнопка */
-.specimen-btn-group {
+.specimen-buttons-stack {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 10px;
 }
 
-.specimen-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.specimen-btn-primary {
   min-height: 44px;
   padding: 10px 18px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--spec-border);
-  background: var(--spec-accent);
-  color: var(--spec-on-accent);
-  font-family: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  border: none;
+  background: var(--spec-accent, #FEA7A7);
+  color: var(--spec-on-accent, #121214);
+  font-weight: 700;
+  font-size: 0.92rem;
   cursor: pointer;
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 
-.specimen-cta:hover {
-  filter: brightness(0.96);
-}
-
-.specimen-secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.specimen-btn-secondary {
   min-height: 44px;
-  padding: 10px 16px;
+  padding: 10px 18px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--spec-border);
-  background: transparent;
-  color: var(--spec-text);
-  font-family: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border: 1.5px solid var(--spec-border, #E57F85);
+  background: var(--spec-accent-secondary, #FECBA7);
+  color: var(--spec-on-accent, #121214);
+  font-weight: 700;
+  font-size: 0.92rem;
   cursor: pointer;
-}
-
-.specimen-secondary-btn:hover {
-  background: var(--spec-surface-soft);
-}
-
-.specimen-btn-feedback {
-  margin: 0;
-  min-height: 1.25em;
-  font-size: 0.8125rem;
-  color: var(--spec-text-muted);
-}
-
-@media (forced-colors: active) {
-  .palette-swatch__chip,
-  .swatch-dots__item,
-  .specimen-card,
-  .specimen-bg-stage {
-    forced-color-adjust: none;
-  }
 }
