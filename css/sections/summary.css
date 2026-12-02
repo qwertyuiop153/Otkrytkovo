@@ -1,0 +1,6 @@
+/* Зона участника 2: стили раздела «Применение, итоговый брендбук и печать» */
+
+.summary-slot__notice {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+}
