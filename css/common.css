@@ -124,6 +124,12 @@ h3 {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+@media (max-width: 768px) {
+  .site-header {
+    position: static;
+  }
+}
+
 .site-header__inner {
   display: flex;
   flex-wrap: wrap;
@@ -181,6 +187,24 @@ h3 {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 768px) {
+  .site-nav {
+    width: 100%;
+    order: 3;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .site-nav__list {
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+
+  .site-nav__link {
+    white-space: nowrap;
+  }
 }
 
 .site-nav__link {

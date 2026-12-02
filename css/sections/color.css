@@ -110,6 +110,13 @@
   padding-top: var(--space-1);
 }
 
+@media (max-width: 480px) {
+  .palette-swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
 .palette-swatch {
   display: flex;
   flex-direction: column;
