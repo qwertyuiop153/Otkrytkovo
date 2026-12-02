@@ -59,6 +59,7 @@ function initApp() {
 
   initScrollRail();
   refreshScrollRail();
+  document.fonts?.ready?.then(() => refreshScrollRail());
 }
 
 initApp();

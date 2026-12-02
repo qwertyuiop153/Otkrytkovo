@@ -75,10 +75,6 @@
   transform: scale(1.25);
 }
 
-.scroll-rail__link:is(:target-current, .target-current, [aria-current='true']) .scroll-rail__dot {
-  background: transparent;
-}
-
 .scroll-rail__link:focus-visible {
   outline: 2px solid var(--rail-thumb-start);
   outline-offset: 2px;
