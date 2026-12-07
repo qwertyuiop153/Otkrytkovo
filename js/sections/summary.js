@@ -1,4 +1,4 @@
-import { DEMO_STATE, LAYOUTS } from '../data.js';
+import { DEMO_STATE, FONTS, LAYOUTS, PALETTES } from '../data.js';
 import { getActivePalette, getState, getStorageStatus, subscribe, updateState } from '../state.js';
 import { getTypeSettings } from './typography.js';
 
@@ -173,6 +173,58 @@ export function initSummarySection() {
           </div>
         </fieldset>
 
+        <div class="bb-quick bb-screen-only">
+          <fieldset class="bb-quick__group">
+            <legend class="bb-layouts__legend">Палитра макетов</legend>
+            <div class="bb-chips">
+              ${PALETTES.map(
+                (palette) => `
+                <div class="bb-chip">
+                  <input
+                    type="radio"
+                    class="bb-chip__radio"
+                    name="summaryPalette"
+                    id="summary-palette-${palette.id}"
+                    value="${palette.id}"
+                  >
+                  <label class="bb-chip__label" for="summary-palette-${palette.id}">
+                    <span class="bb-chip__dots" aria-hidden="true">
+                      <i style="background: ${palette.colors.bgEnd}"></i>
+                      <i style="background: ${palette.colors.accent}"></i>
+                      <i style="background: ${palette.colors.text}"></i>
+                    </span>
+                    <span>${palette.name}</span>
+                  </label>
+                </div>
+              `
+              ).join('')}
+            </div>
+          </fieldset>
+
+          <fieldset class="bb-quick__group">
+            <legend class="bb-layouts__legend">Шрифт макетов</legend>
+            <div class="bb-chips">
+              ${FONTS.map(
+                (font) => `
+                <div class="bb-chip">
+                  <input
+                    type="radio"
+                    class="bb-chip__radio"
+                    name="summaryFont"
+                    id="summary-font-${font.id}"
+                    value="${font.id}"
+                  >
+                  <label class="bb-chip__label" for="summary-font-${font.id}">
+                    <span class="bb-chip__aa" style="font-family: ${font.stack}" aria-hidden="true">Аа</span>
+                    <span style="font-family: ${font.stack}">${font.name}</span>
+                  </label>
+                </div>
+              `
+              ).join('')}
+            </div>
+          </fieldset>
+        </div>
+
         <div class="bb-mockups" data-sum="mockups">
           <figure class="bb-figure bb-figure--poster">
             ${mockupMarkup({
@@ -299,6 +351,12 @@ export function initSummarySection() {
       root.querySelector(`#layout-radio-${item.id}`).checked = selected;
       root.querySelector(`[data-layout-pill="${item.id}"]`).textContent = selected ? 'Выбрана ✓' : 'Выбрать';
     });
+    PALETTES.forEach((item) => {
+      root.querySelector(`#summary-palette-${item.id}`).checked = item.id === palette.id;
+    });
+    FONTS.forEach((item) => {
+      root.querySelector(`#summary-font-${item.id}`).checked = item.id === type.font.id;
+    });
     setText('[data-sum="layout-status"]', `Композиция: ${layout.name}`);
 
     // Итоговый брендбук
@@ -324,6 +382,18 @@ export function initSummarySection() {
   root.querySelectorAll('input[name="brandLayout"]').forEach((radio) => {
     radio.addEventListener('change', () => {
       if (radio.checked) updateState({ layoutId: radio.value });
+    });
+  });
+
+  root.querySelectorAll('input[name="summaryPalette"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) updateState({ paletteId: radio.value });
+    });
+  });
+
+  root.querySelectorAll('input[name="summaryFont"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (radio.checked) updateState({ fontId: radio.value });
     });
   });
 

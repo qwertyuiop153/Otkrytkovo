@@ -206,6 +206,96 @@
   margin-left: 5px;
 }
 
+/* --- Быстрый выбор палитры и шрифта прямо у макетов --- */
+.bb-quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin-bottom: 18px;
+}
+
+.bb-quick__group {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.bb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bb-chip {
+  position: relative;
+}
+
+.bb-chip__radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.bb-chip__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  border: 2px solid var(--border-subtle);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.bb-chip__label:hover {
+  border-color: var(--accent);
+}
+
+.bb-chip__radio:focus-visible + .bb-chip__label {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Выбор виден не только по цвету: рамка, заливка и галочка */
+.bb-chip__radio:checked + .bb-chip__label {
+  border-color: var(--text-primary);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.bb-chip__radio:checked + .bb-chip__label::after {
+  content: '✓';
+  font-weight: 800;
+}
+
+.bb-chip__dots {
+  display: inline-flex;
+}
+
+.bb-chip__dots i {
+  width: 16px;
+  height: 16px;
+  margin-left: -5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-control);
+  forced-color-adjust: none;
+}
+
+.bb-chip__dots i:first-child {
+  margin-left: 0;
+}
+
+.bb-chip__aa {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
 /* --- Сетка макетов --- */
 .bb-mockups {
   display: grid;
@@ -735,6 +825,7 @@
 }
 
 @media (max-width: 640px) {
+  .bb-quick,
   .bb-mockups,
   .bb-layouts__grid {
     grid-template-columns: minmax(0, 1fr);
