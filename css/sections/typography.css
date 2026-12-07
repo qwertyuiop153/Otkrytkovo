@@ -1,56 +1,362 @@
-/* Стили заглушки модуля участника 2: «Типографика» */
+/* Раздел «Типографика»: выбор шрифта, текст пробы, размер, насыщенность и живой образец */
 
-.stub-card {
-  border-style: dashed;
-  border-width: 1.5px;
-  border-color: var(--border-dashed);
-}
-
-.stub-card__meta {
+.type-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-  margin: 18px 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(16px, 2.4vw, 28px);
+  align-items: start;
 }
 
-.stub-card__item {
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--surface-muted);
-  border: 1px solid var(--border-subtle);
+.type-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
-.stub-card__item dt {
+.type-fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.type-legend {
+  display: block;
+  padding: 0;
+  margin-bottom: 8px;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--text-secondary);
 }
 
-.stub-card__item dd {
-  margin: 4px 0 0;
-  font-size: 0.96rem;
+.type-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.type-field__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Радиокнопки скрыты визуально, но остаются в порядке Tab и управляются стрелками */
+.type-radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* --- Шрифты --- */
+.type-font-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.type-font {
+  position: relative;
+}
+
+.type-font__label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'sample name pill'
+    'sample note note';
+  align-items: center;
+  gap: 4px 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  border: 2px solid var(--border-subtle);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.type-font__label:hover {
+  border-color: var(--accent);
+}
+
+.type-radio:focus-visible + .type-font__label,
+.type-radio:focus-visible + .type-weight__label {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.type-font.is-selected .type-font__label {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 10px 22px rgba(18, 18, 20, 0.07);
+}
+
+.type-font__sample {
+  grid-area: sample;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.type-font__text {
+  display: contents;
+}
+
+.type-font__name {
+  grid-area: name;
+  align-self: end;
+  font-size: 1.12rem;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.type-font__note {
+  grid-area: note;
+  align-self: start;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.type-font__pill {
+  grid-area: pill;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.type-font.is-selected .type-font__pill {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* --- Текст пробы --- */
+.type-textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text-primary);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.type-textarea::placeholder {
+  color: var(--text-placeholder);
+}
+
+.type-hint {
+  margin: 6px 0 0;
+  min-height: 1.3em;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* --- Размер --- */
+.type-output {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.type-range {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--toggle-knob);
+  cursor: pointer;
+}
+
+.type-range__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* --- Насыщенность --- */
+.type-weights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.type-weight {
+  position: relative;
+  min-width: 0;
+}
+
+.type-weight__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  border: 2px solid var(--border-subtle);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.type-weight__label:hover {
+  border-color: var(--accent);
+}
+
+.type-weight__name {
+  font-size: 0.86rem;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.stub-card__footer {
+.type-weight__value {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+/* Выбор виден не только по цвету: рамка, заливка и галочка */
+.type-radio:checked + .type-weight__label {
+  border-color: var(--text-primary);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.type-radio:checked + .type-weight__label .type-weight__value {
+  color: var(--on-accent);
+}
+
+.type-radio:checked + .type-weight__label .type-weight__value::after {
+  content: ' ✓';
+}
+
+/* --- Живой образец --- */
+.type-stage {
+  container-type: inline-size;
+  position: sticky;
+  top: 20px;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: var(--radius-lg);
+  background: var(--bg-page);
+  border: 1.5px solid var(--border-brand);
+  color: var(--text-primary);
+  font-family: var(--font-brand);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.type-stage__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-top: 16px;
-  font-size: 0.85rem;
+  font-family: var(--font-sans);
+}
+
+.type-stage__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--text-secondary);
 }
 
-.typography-slot__preview {
-  padding: 20px 22px;
-  border-radius: var(--radius-md);
-  background: var(--surface-muted);
-  border: 1px dashed var(--border-brand);
-  font-family: var(--font-brand);
-  font-weight: 600;
+.type-stage__badge {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.type-stage__name,
+.type-stage__slogan,
+.type-stage__text,
+.type-stage__glyphs {
+  margin: 0;
   overflow-wrap: anywhere;
+}
+
+.type-stage__name {
+  font-size: min(calc(var(--type-size, 20px) * 1.9), 13cqw);
+  font-weight: var(--type-title-weight, 600);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.type-stage__slogan {
+  font-size: min(calc(var(--type-size, 20px) * 1.15), 8cqw);
+  font-weight: var(--type-title-weight, 600);
+  line-height: 1.25;
+}
+
+.type-stage__text {
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-dashed);
+  font-size: var(--type-size, 20px);
+  font-weight: var(--type-weight, 400);
+  line-height: 1.45;
+}
+
+.type-stage__glyphs {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.95rem;
+  font-weight: var(--type-weight, 400);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .type-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .type-stage {
+    position: static;
+  }
+}
+
+@media (max-width: 420px) {
+  .type-font__label {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'sample name'
+      'note note'
+      'pill pill';
+  }
+
+  .type-font__pill {
+    justify-self: start;
+    margin-top: 4px;
+  }
+
+  .type-font__name {
+    align-self: center;
+  }
 }

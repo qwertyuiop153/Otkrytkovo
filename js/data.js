@@ -114,11 +114,18 @@ export const FONTS = Object.freeze([
     isPlaceholder: false
   },
   {
-    id: 'second-font-slot',
-    name: 'Второй шрифт (заглушка участника 2)',
-    stack: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-    note: 'Слот оставлен для второго кириллического шрифта в разделе «Типографика»',
-    isPlaceholder: true
+    id: 'literata',
+    name: 'Literata',
+    stack: "'Literata', Georgia, 'Times New Roman', serif",
+    note: 'Книжная антиква: звучит как письмо от руки, подходит для слоганов и длинных текстов',
+    isPlaceholder: false
+  },
+  {
+    id: 'nunito',
+    name: 'Nunito',
+    stack: "'Nunito', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
+    note: 'Округлый гротеск: мягкий и дружелюбный, в тон стикерам-цыплятам',
+    isPlaceholder: false
   }
 ]);
 
@@ -126,11 +133,11 @@ export const LAYOUTS = Object.freeze([
   {
     id: 'classic',
     name: 'Классическая открытка',
-    note: 'Композиция 1 (реализуется участником 2)'
+    note: 'Иллюстрация сверху, текст по центру в почтовой рамке'
   },
   {
     id: 'editorial',
     name: 'Акцентный постер',
-    note: 'Композиция 2 (реализуется участником 2)'
+    note: 'Крупный заголовок слева на цветной плашке'
   }
 ]);
